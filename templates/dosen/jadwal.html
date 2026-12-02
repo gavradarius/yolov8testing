@@ -1,0 +1,91 @@
+{% extends "dosen/base_dosen.html" %}
+
+{% block title %}Jadwal Perkuliahan - RAYMOO{% endblock %}
+
+{% block header_title %}
+  <h1 class="text-2xl font-bold text-[#07124a]">Jadwal Perkuliahan</h1>
+  <p class="text-xs text-slate-500">Daftar jadwal mengajar dan pintasan buka kamera absensi</p>
+{% endblock %}
+
+{% block content %}
+  <!-- FILTER HARI -->
+  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 flex flex-wrap items-center gap-3">
+    <div class="relative flex-1 min-w-[220px]">
+      <input
+        type="text"
+        id="searchJadwal"
+        onkeyup="filterJadwal()"
+        placeholder="Cari mata kuliah atau ruang kelas..."
+        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0c1f75]"
+      />
+      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+      </svg>
+    </div>
+
+    <select id="filterHari" onchange="filterJadwal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
+      <option value="">Semua Hari</option>
+      <option value="Senin">Senin</option>
+      <option value="Selasa">Selasa</option>
+      <option value="Rabu">Rabu</option>
+      <option value="Kamis">Kamis</option>
+      <option value="Jum'at">Jum'at</option>
+    </select>
+  </div>
+
+  <!-- TABEL JADWAL PERKULIAHAN -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
+          <tr>
+            <th class="px-6 py-3.5">No</th>
+            <th class="px-6 py-3.5">Hari</th>
+            <th class="px-6 py-3.5">Waktu</th>
+            <th class="px-6 py-3.5">Mata Kuliah</th>
+            <th class="px-6 py-3.5">Semester</th>
+            <th class="px-6 py-3.5">Ruang</th>
+            <th class="px-6 py-3.5 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for j in daftar_jadwal %}
+          <tr class="hover:bg-slate-50 jadwal-row"
+              data-matkul="{{ j.matkul|lower }}"
+              data-ruang="{{ j.ruang|lower }}"
+              data-hari="{{ j.hari }}">
+            <td class="px-6 py-3.5">{{ loop.index }}</td>
+            <td class="px-6 py-3.5 font-semibold text-[#07124a]">{{ j.hari }}</td>
+            <td class="px-6 py-3.5 font-mono text-xs">{{ j.waktu }}</td>
+            <td class="px-6 py-3.5 font-medium text-slate-800">{{ j.matkul }}</td>
+            <td class="px-6 py-3.5">Semester {{ j.semester }}</td>
+            <td class="px-6 py-3.5">{{ j.ruang }}</td>
+            <td class="px-6 py-3.5 text-center">
+              <a href="{{ url_for('kamera_live', matkul=j.matkul, ruang=j.ruang, durasi=15) }}"
+                 class="inline-block px-4 py-1.5 rounded-lg bg-[#0c1f75] hover:bg-[#142e9e] text-white text-xs font-semibold transition">
+                Mulai Absen
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterJadwal() {
+    const keyword = document.getElementById('searchJadwal').value.toLowerCase();
+    const hari = document.getElementById('filterHari').value;
+
+    document.querySelectorAll('.jadwal-row').forEach(row => {
+      const matchText = row.dataset.matkul.includes(keyword) || row.dataset.ruang.includes(keyword);
+      const matchHari = !hari || row.dataset.hari === hari;
+      row.style.display = (matchText && matchHari) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

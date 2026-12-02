@@ -1,0 +1,104 @@
+{% extends "dosen/base_dosen.html" %}
+
+{% block title %}Data Absensi - RAYMOO{% endblock %}
+
+{% block header_title %}
+  <h1 class="text-2xl font-bold text-[#07124a]">Data Absensi Mahasiswa</h1>
+  <p class="text-xs text-slate-500">Rekap kehadiran mahasiswa per pertemuan</p>
+{% endblock %}
+
+{% block content %}
+  <!-- BARIS FILTER -->
+  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+    <div class="md:col-span-5">
+      <label class="block text-xs font-medium text-slate-500 mb-1">Mata Kuliah</label>
+      <select id="filterMatkulDosen"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
+        <option value="">Semua Mata Kuliah</option>
+        <option value="Design Thinking">Design Thinking</option>
+        <option value="Machine Learning">Machine Learning</option>
+        <option value="Perancangan Basis Data">Perancangan Basis Data</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-4">
+      <label class="block text-xs font-medium text-slate-500 mb-1">Status Kehadiran</label>
+      <select id="filterStatusAbsen"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
+        <option value="">Semua Status</option>
+        <option value="Hadir">Hadir</option>
+        <option value="Tidak Hadir">Tidak Hadir</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-3 flex gap-2">
+      <button type="button" onclick="filterAbsensiDosen()"
+              class="flex-1 py-2.5 rounded-xl bg-[#0c1f75] hover:bg-[#142e9e] text-white text-sm font-semibold transition">
+        Tampilkan
+      </button>
+      <button type="button" onclick="window.print()" title="Cetak / Download PDF"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-[#07124a] text-sm font-bold transition">
+        ↓
+      </button>
+    </div>
+  </div>
+
+  <!-- TABEL DATA ABSENSI -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
+          <tr>
+            <th class="px-6 py-3.5">No</th>
+            <th class="px-6 py-3.5">NIM</th>
+            <th class="px-6 py-3.5">Nama</th>
+            <th class="px-6 py-3.5">Mata Kuliah</th>
+            <th class="px-6 py-3.5">Tanggal</th>
+            <th class="px-6 py-3.5">Waktu</th>
+            <th class="px-6 py-3.5">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for row in daftar_absensi %}
+          <tr class="hover:bg-slate-50 absen-dosen-row"
+              data-matkul="{{ row.matkul }}"
+              data-status="{{ row.status }}">
+            <td class="px-6 py-3.5">{{ loop.index }}</td>
+            <td class="px-6 py-3.5 font-mono text-xs">{{ row.nim }}</td>
+            <td class="px-6 py-3.5 font-medium text-slate-800">{{ row.nama }}</td>
+            <td class="px-6 py-3.5">{{ row.matkul }}</td>
+            <td class="px-6 py-3.5">{{ row.tanggal }}</td>
+            <td class="px-6 py-3.5 font-semibold text-[#07124a]">{{ row.waktu or '-' }}</td>
+            <td class="px-6 py-3.5">
+              {% if row.status == 'Hadir' %}
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-300">
+                  Hadir
+                </span>
+              {% else %}
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-300">
+                  Tidak Hadir
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterAbsensiDosen() {
+    const matkul = document.getElementById('filterMatkulDosen').value;
+    const status = document.getElementById('filterStatusAbsen').value;
+
+    document.querySelectorAll('.absen-dosen-row').forEach(row => {
+      const matchMatkul = !matkul || row.dataset.matkul === matkul;
+      const matchStatus = !status || row.dataset.status === status;
+      row.style.display = (matchMatkul && matchStatus) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Notifikasi - RAYMOO{% endblock %}
+
+{% block header_title %}
+  <h1 class="text-2xl font-bold text-[#07124a]">Notifikasi</h1>
+  <p class="text-xs text-slate-500">Peringatan kendala absensi dan pengenalan wajah</p>
+{% endblock %}
+
+{% block content %}
+  <div class="max-w-4xl space-y-4">
+    {% for notif in daftar_notifikasi %}
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-red-200/80 flex items-start gap-4 hover:shadow-md transition">
+      <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg shrink-0">
+        !
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-red-700">{{ notif.judul }}</h3>
+          <span class="text-xs text-slate-400">{{ notif.waktu }}</span>
+        </div>
+        <p class="text-sm text-slate-600 mt-1">{{ notif.pesan }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}

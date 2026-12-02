@@ -1,0 +1,190 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Data Mahasiswa - RAYMOO{% endblock %}
+
+{% block header_title %}
+  <h1 class="text-2xl font-bold text-[#07124a]">Data Mahasiswa</h1>
+  <p class="text-xs text-slate-500">Kelola data dan status pengenalan wajah mahasiswa</p>
+{% endblock %}
+
+{% block content %}
+  <!-- BARIS PENCARIAN, FILTER & TOMBOL TAMBAH -->
+  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 flex flex-wrap items-center gap-3">
+    <!-- Input Cari -->
+    <div class="relative flex-1 min-w-[220px]">
+      <input
+        type="text"
+        id="searchInput"
+        onkeyup="filterTable()"
+        placeholder="Cari data berdasarkan nama atau NIM"
+        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0c1f75]"
+      />
+      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+      </svg>
+    </div>
+
+    <!-- Filter Program Studi -->
+    <select id="prodiFilter" onchange="filterTable()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
+      <option value="">Semua Program Studi</option>
+      <option value="RPL">RPL</option>
+      <option value="Statistika">Statistika</option>
+      <option value="MR">MR</option>
+      <option value="SA">SA</option>
+    </select>
+
+    <!-- Filter Status -->
+    <select id="statusFilter" onchange="filterTable()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
+      <option value="">Semua Status</option>
+      <option value="Aman">Aman</option>
+      <option value="Kendala">Kendala</option>
+    </select>
+
+    <!-- Tombol Tambah Mahasiswa -->
+    <a href="{{ url_for('admin_mahasiswa_tambah') }}"
+       class="px-5 py-2.5 rounded-xl bg-[#0c1f75] hover:bg-[#142e9e] text-white text-sm font-semibold transition shadow-sm flex items-center gap-2">
+      <span>+</span>
+      <span>Tambah Mahasiswa</span>
+    </a>
+  </div>
+
+  <!-- TABEL DATA MAHASISWA -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left" id="mahasiswaTable">
+        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
+          <tr>
+            <th class="px-6 py-3.5">No</th>
+            <th class="px-6 py-3.5">Nama</th>
+            <th class="px-6 py-3.5">NIM</th>
+            <th class="px-6 py-3.5">Program Studi</th>
+            <th class="px-6 py-3.5">Status</th>
+            <th class="px-6 py-3.5 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for mhs in daftar_mahasiswa %}
+          <tr class="hover:bg-slate-50 mahasiswa-row"
+              data-nama="{{ mhs.nama|lower }}"
+              data-nim="{{ mhs.nim|lower }}"
+              data-prodi="{{ mhs.prodi }}"
+              data-status="{{ mhs.status }}">
+            <td class="px-6 py-3.5">{{ loop.index }}</td>
+            <td class="px-6 py-3.5 font-medium text-slate-800">{{ mhs.nama }}</td>
+            <td class="px-6 py-3.5 font-mono text-xs">{{ mhs.nim }}</td>
+            <td class="px-6 py-3.5">{{ mhs.prodi }}</td>
+            <td class="px-6 py-3.5">
+              {% if mhs.status == 'Aman' %}
+                <span class="status-badge px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-300">
+                  Aman
+                </span>
+              {% else %}
+                <span class="status-badge px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-300">
+                  Kendala
+                </span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5">
+              <div class="flex items-center justify-center gap-2">
+                <!-- Edit -->
+                <a href="{{ url_for('admin_mahasiswa_edit', nim=mhs.nim) }}" title="Edit Data"
+                   class="px-3 py-1.5 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 transition">
+                  ✎
+                </a>
+                <!-- Hapus -->
+                <button type="button" onclick="openDeleteModal('{{ mhs.nama }}')" title="Hapus Data"
+                        class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition">
+                  🗑
+                </button>
+                <!-- Ubah Status Cepat -->
+                <select onchange="ubahBadgeStatus(this)"
+                        class="px-2 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs focus:outline-none">
+                  <option value="Aman" {{ 'selected' if mhs.status == 'Aman' else '' }}>Aman</option>
+                  <option value="Kendala" {{ 'selected' if mhs.status == 'Kendala' else '' }}>Kendala</option>
+                </select>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-center gap-1.5 text-sm">
+      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-500 hover:bg-slate-100">&lt;</button>
+      <button class="px-3 py-1.5 rounded-lg bg-[#0c1f75] text-white font-semibold">1</button>
+      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">2</button>
+      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">3</button>
+      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">4</button>
+      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">5</button>
+      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-500 hover:bg-slate-100">&gt;</button>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS -->
+  <div id="deleteModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+        !
+      </div>
+      <h3 class="text-base font-bold text-slate-800">
+        Hapus Akun "<span id="deleteTargetName"></span>"?
+      </h3>
+      <p class="text-xs text-slate-500 mt-2">
+        yakin menghapus data? data akan terhapus secara permanen
+      </p>
+      <div class="flex gap-3 mt-6">
+        <button type="button" onclick="closeDeleteModal()"
+                class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition">
+          Cancel
+        </button>
+        <button type="button" onclick="closeDeleteModal()"
+                class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition">
+          Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterTable() {
+    const keyword = document.getElementById('searchInput').value.toLowerCase();
+    const prodi = document.getElementById('prodiFilter').value;
+    const status = document.getElementById('statusFilter').value;
+
+    document.querySelectorAll('.mahasiswa-row').forEach(row => {
+      const matchText = row.dataset.nama.includes(keyword) || row.dataset.nim.includes(keyword);
+      const matchProdi = !prodi || row.dataset.prodi === prodi;
+      const matchStatus = !status || row.dataset.status === status;
+      row.style.display = (matchText && matchProdi && matchStatus) ? '' : 'none';
+    });
+  }
+
+  function ubahBadgeStatus(selectEl) {
+    const row = selectEl.closest('tr');
+    const badge = row.querySelector('.status-badge');
+    const val = selectEl.value;
+    row.dataset.status = val;
+    badge.textContent = val;
+
+    if (val === 'Aman') {
+      badge.className = 'status-badge px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-300';
+    } else {
+      badge.className = 'status-badge px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-300';
+    }
+  }
+
+  function openDeleteModal(nama) {
+    document.getElementById('deleteTargetName').textContent = nama;
+    document.getElementById('deleteModal').classList.remove('hidden');
+  }
+  function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+  }
+</script>
+{% endblock %}

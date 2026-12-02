@@ -1,0 +1,129 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Detail Absensi - RAYMOO{% endblock %}
+
+{% block header_title %}
+  <div class="flex items-center gap-3">
+    <a href="{{ url_for('admin_absensi') }}"
+       class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#07124a] font-bold transition">
+      ←
+    </a>
+    <div>
+      <h1 class="text-xl font-bold text-[#07124a]">Detail Absensi Kelas</h1>
+      <p class="text-xs text-slate-500">{{ info.matkul }} — {{ info.dosen }}</p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <!-- KARTU INFORMASI KELAS -->
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6 grid grid-cols-2 md:grid-cols-3 gap-5 text-sm">
+    <div>
+      <p class="text-xs text-slate-500">Kelas</p>
+      <p class="font-bold text-[#07124a] mt-0.5">{{ info.kelas }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500">Mata Kuliah</p>
+      <p class="font-bold text-[#07124a] mt-0.5">{{ info.matkul }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500">Dosen</p>
+      <p class="font-bold text-[#07124a] mt-0.5">{{ info.dosen }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500">Tanggal</p>
+      <p class="font-semibold text-slate-700 mt-0.5">{{ info.tanggal }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500">Waktu</p>
+      <p class="font-semibold text-slate-700 mt-0.5">{{ info.waktu }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500">Total Mahasiswa</p>
+      <p class="font-semibold text-slate-700 mt-0.5">{{ info.total_mahasiswa }} Mahasiswa</p>
+    </div>
+  </div>
+
+  <!-- TABEL KEHADIRAN MAHASISWA -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden mb-6">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
+          <tr>
+            <th class="px-6 py-3.5">No</th>
+            <th class="px-6 py-3.5">NIM</th>
+            <th class="px-6 py-3.5">Nama</th>
+            <th class="px-6 py-3.5">Tingkat</th>
+            <th class="px-6 py-3.5">Status Kehadiran</th>
+            <th class="px-6 py-3.5">Waktu Absen</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for mhs in detail_kehadiran %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-6 py-3.5">{{ loop.index }}</td>
+            <td class="px-6 py-3.5 font-mono text-xs">{{ mhs.nim }}</td>
+            <td class="px-6 py-3.5 font-medium text-slate-800">{{ mhs.nama }}</td>
+            <td class="px-6 py-3.5">{{ mhs.tingkat }}</td>
+            <td class="px-6 py-3.5">
+              {% if mhs.status == 'Hadir' %}
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-300">
+                  Hadir
+                </span>
+              {% else %}
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-300">
+                  Tidak Hadir
+                </span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5 font-semibold text-[#07124a]">{{ mhs.waktu_absen or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TOMBOL DOWNLOAD PDF -->
+  <div class="flex justify-end">
+    <button type="button" onclick="openDownloadModal()"
+            class="px-6 py-2.5 rounded-xl bg-[#0c1f75] hover:bg-[#142e9e] text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+      <span>↓</span>
+      <span>Download PDF</span>
+    </button>
+  </div>
+
+  <!-- MODAL KONFIRMASI DOWNLOAD PDF -->
+  <div id="downloadModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-blue-100 text-[#0c1f75] flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+        ↓
+      </div>
+      <h3 class="text-base font-bold text-slate-800">Download Absensi?</h3>
+      <p class="text-xs text-slate-500 mt-2">
+        Download data absensi mata kuliah {{ info.matkul }} dalam format PDF?
+      </p>
+      <div class="flex gap-3 mt-6">
+        <button type="button" onclick="closeDownloadModal()"
+                class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition">
+          Batal
+        </button>
+        <button type="button" onclick="window.print(); closeDownloadModal();"
+                class="flex-1 py-2.5 rounded-xl bg-[#0c1f75] text-white text-sm font-semibold hover:bg-[#142e9e] transition">
+          Download
+        </button>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openDownloadModal() {
+    document.getElementById('downloadModal').classList.remove('hidden');
+  }
+  function closeDownloadModal() {
+    document.getElementById('downloadModal').classList.add('hidden');
+  }
+</script>
+{% endblock %}

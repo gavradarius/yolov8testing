@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Absensi - RAYMOO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#07124a] via-[#0c1f75] to-[#060d38] p-4 md:p-6 flex items-center justify-center">
+
+  <div class="w-full max-w-7xl bg-[#f4f6fb] rounded-3xl p-5 md:p-6 shadow-2xl">
+    
+    <!-- BARIS ATAS: LOGO & STATUS -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="bg-[#07124a] px-3.5 py-2 rounded-xl shadow-sm flex items-center">
+  <img src="{{ url_for('static', filename='img/logo-raymoo.svg') }}"
+       alt="Logo RAYMOO"
+       class="h-9 w-auto object-contain" />
+</div>
+      <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Kamera Aktif (Mode UI Dummy)
+      </span>
+    </div>
+
+    <!-- GRID UTAMA: KIRI (KAMERA & INFO) + KANAN (DATA MAHASISWA) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- KOLOM KIRI (8/12) -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        
+        <!-- KOTAK LIVE KAMERA (Nanti diisi <img src="/video_feed"> dari YOLO) -->
+        <div class="w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-md relative flex items-center justify-center">
+          <div class="text-center text-slate-400">
+            <p class="text-sm font-semibold text-white/80">AREA STREAM KAMERA YOLO + INSIGHTFACE</p>
+            <p class="text-xs text-slate-400 mt-1">Nanti otomatis terhubung ke endpoint /video_feed</p>
+          </div>
+        </div>
+
+        <!-- 3 KARTU WAKTU: TANGGAL, JAM, TIMER -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-xl py-3 px-4 shadow-sm border border-slate-200 text-center font-semibold text-slate-800 text-sm">
+            {{ sesi.tanggal }}
+          </div>
+          <div id="liveClock" class="bg-white rounded-xl py-3 px-4 shadow-sm border border-slate-200 text-center font-bold text-[#07124a] text-sm">
+            {{ sesi.jam }}
+          </div>
+          <div id="countdownTimer" class="bg-white rounded-xl py-3 px-4 shadow-sm border border-slate-200 text-center font-bold text-red-600 text-sm">
+            -12:00 Menit
+          </div>
+        </div>
+
+        <!-- INFO NAMA DOSEN & MATA KULIAH -->
+        <div class="space-y-3">
+          <div class="bg-white rounded-xl py-3.5 px-5 shadow-sm border border-slate-200 flex items-center justify-between">
+            <span class="text-xs text-slate-500">Nama Dosen</span>
+            <span class="text-sm font-bold text-[#07124a]">{{ sesi.dosen }}</span>
+          </div>
+          <div class="bg-white rounded-xl py-3.5 px-5 shadow-sm border border-slate-200 flex items-center justify-between">
+            <span class="text-xs text-slate-500">Mata Kuliah</span>
+            <span class="text-sm font-bold text-[#07124a]">{{ sesi.matkul }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- KOLOM KANAN (4/12): DATA MAHASISWA & TOMBOL TUTUP -->
+      <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+        
+        <!-- KARTU DATA MAHASISWA -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex-1 flex flex-col">
+          <h2 class="text-center text-base font-extrabold tracking-wide text-[#07124a] mb-5">
+            DATA MAHASISWA
+          </h2>
+
+          <!-- Avatar / Foto Wajah Terdeteksi -->
+          <div class="w-32 h-32 mx-auto rounded-2xl bg-slate-100 border-2 border-slate-200 flex items-center justify-center overflow-hidden mb-4">
+            <svg class="w-20 h-20 text-[#2a3b75]" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+          </div>
+
+          <!-- Nama Mahasiswa -->
+          <div class="bg-white rounded-xl py-3 px-4 shadow border border-slate-200 text-center mb-6">
+            <p class="text-sm font-bold text-slate-800 leading-snug">
+              {{ mahasiswa.nama }}
+            </p>
+          </div>
+
+          <!-- Detail Biodata -->
+          <div class="space-y-4 text-sm mt-auto">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#0c1f75] flex items-center justify-center font-bold shrink-0">
+                ID
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-700">NIM</p>
+                <p class="text-xs font-mono text-slate-600">{{ mahasiswa.nim }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#0c1f75] flex items-center justify-center font-bold shrink-0">
+                🎓
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-700">Program Studi</p>
+                <p class="text-xs text-slate-600">{{ mahasiswa.prodi }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#0c1f75] flex items-center justify-center font-bold shrink-0">
+                📖
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-700">Tingkatan</p>
+                <p class="text-xs text-slate-600">{{ mahasiswa.tingkat }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOMBOL TUTUP ABSENSI -->
+        <a href="{{ url_for('dosen_beranda') }}"
+           class="w-full py-4 rounded-2xl bg-[#66d136] hover:bg-[#57ba2b] text-white font-extrabold tracking-wide text-center text-base shadow-lg transition">
+          TUTUP ABSENSI
+        </a>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SCRIPT TIMER MUNDUR SEMENTARA -->
+  <script>
+    let sisaDetik = Number("{{ sesi.durasi }}") * 60;
+    const timerEl = document.getElementById('countdownTimer');
+    setInterval(() => {
+      if (sisaDetik > 0) sisaDetik--;
+      const menit = String(Math.floor(sisaDetik / 60)).padStart(2, '0');
+      const detik = String(sisaDetik % 60).padStart(2, '0');
+      timerEl.textContent = `-${menit}:${detik} Menit`;
+    }, 1000);
+  </script>
+</body>
+</html>

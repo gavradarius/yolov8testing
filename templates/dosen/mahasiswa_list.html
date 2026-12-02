@@ -1,0 +1,93 @@
+{% extends "dosen/base_dosen.html" %}
+
+{% block title %}Data Mahasiswa - RAYMOO{% endblock %}
+
+{% block header_title %}
+  <h1 class="text-2xl font-bold text-[#07124a]">Data Mahasiswa</h1>
+  <p class="text-xs text-slate-500">Daftar mahasiswa pada mata kuliah yang diampu</p>
+{% endblock %}
+
+{% block content %}
+  <!-- BARIS PENCARIAN & FILTER -->
+  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 flex flex-wrap items-center gap-3">
+    <div class="relative flex-1 min-w-[220px]">
+      <input
+        type="text"
+        id="searchMhsDosen"
+        onkeyup="filterMhsDosen()"
+        placeholder="Cari nama atau NIM mahasiswa..."
+        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0c1f75]"
+      />
+      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+      </svg>
+    </div>
+
+    <select id="filterProdiDosen" onchange="filterMhsDosen()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
+      <option value="">Semua Program Studi</option>
+      <option value="RPL">RPL</option>
+      <option value="Statistika">Statistika</option>
+      <option value="MR">MR</option>
+      <option value="SA">SA</option>
+    </select>
+  </div>
+
+  <!-- TABEL DATA MAHASISWA -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
+          <tr>
+            <th class="px-6 py-3.5">No</th>
+            <th class="px-6 py-3.5">NIM</th>
+            <th class="px-6 py-3.5">Nama</th>
+            <th class="px-6 py-3.5">Program Studi</th>
+            <th class="px-6 py-3.5">Tingkat</th>
+            <th class="px-6 py-3.5">Status Wajah</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for mhs in daftar_mahasiswa %}
+          <tr class="hover:bg-slate-50 mhs-dosen-row"
+              data-nama="{{ mhs.nama|lower }}"
+              data-nim="{{ mhs.nim|lower }}"
+              data-prodi="{{ mhs.prodi }}">
+            <td class="px-6 py-3.5">{{ loop.index }}</td>
+            <td class="px-6 py-3.5 font-mono text-xs">{{ mhs.nim }}</td>
+            <td class="px-6 py-3.5 font-medium text-slate-800">{{ mhs.nama }}</td>
+            <td class="px-6 py-3.5">{{ mhs.prodi }}</td>
+            <td class="px-6 py-3.5">{{ mhs.tingkat }}</td>
+            <td class="px-6 py-3.5">
+              {% if mhs.status == 'Aman' %}
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-300">
+                  Terdaftar
+                </span>
+              {% else %}
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-300">
+                  Kendala
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterMhsDosen() {
+    const keyword = document.getElementById('searchMhsDosen').value.toLowerCase();
+    const prodi = document.getElementById('filterProdiDosen').value;
+
+    document.querySelectorAll('.mhs-dosen-row').forEach(row => {
+      const matchText = row.dataset.nama.includes(keyword) || row.dataset.nim.includes(keyword);
+      const matchProdi = !prodi || row.dataset.prodi === prodi;
+      row.style.display = (matchText && matchProdi) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}
